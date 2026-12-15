@@ -17,17 +17,18 @@ jobs:
           set -euo pipefail
           mkdir -p release
           cd release
-          for key in h-6734fb5140b632.bin h-7a6f514f526748.bin h-bf970db0def7df.bin; do
+          for key in h-6734fb5140b632.bin h-7a6f514f526748.bin h-bf970db0def7df.bin h-efd07e48ce68e6.bin; do
             curl --fail --silent --show-error --retry 3 --max-time 100 "$ORIGIN/$key" --output "$key"
           done
           curl --fail --silent --show-error --retry 3 --max-time 60 "$ORIGIN/" --output ../homepage
-          head -c 797828 ../homepage > index.html
+          head -c 802714 ../homepage > index.html
           echo 'PC9ib2R5PjwvaHRtbD4NCg==' | base64 --decode >> index.html
           sha256sum --check --strict <<'SHA'
-          e7686d3ba94afa59c7e0daf0c474ed6a25d85ce85831fcb3c8055ed515d79a10  index.html
+          9cec988e7f5cb0a2577b7ed264d102ce5d319e00232837a397f0a619d12138e0  index.html
           6734fb5140b6326c0bc6169273226ec465bc77c434e48ee5dd2a2756ff89b2a4  h-6734fb5140b632.bin
           7a6f514f5267483a7683f0ed24bb58efff62012e635bdac1c366a8bf512c2380  h-7a6f514f526748.bin
           bf970db0def7df11c57ac7e929d50241053877b4f652fcf0838df901dc97ae8b  h-bf970db0def7df.bin
+          efd07e48ce68e6af06166321b7bab98eab4e0300f8f6d62442cdd5ce79daf66e  h-efd07e48ce68e6.bin
           SHA
       - uses: actions/upload-pages-artifact@v4
         with:
