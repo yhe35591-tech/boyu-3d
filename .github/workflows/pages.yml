@@ -1,0 +1,48 @@
+name: Publish showroom
+on:
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Assemble verified static release
+        env:
+          ORIGIN: https://boyu-hall-j73r9.zhaoshun564.chatgpt.site
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          cd release
+          for key in h-6734fb5140b632.bin h-7a6f514f526748.bin h-bf970db0def7df.bin; do
+            curl --fail --silent --show-error --retry 3 --max-time 100 "$ORIGIN/$key" --output "$key"
+          done
+          curl --fail --silent --show-error --retry 3 --max-time 60 "$ORIGIN/" --output ../homepage
+          head -c 797828 ../homepage > index.html
+          echo 'PC9ib2R5PjwvaHRtbD4NCg==' | base64 --decode >> index.html
+          sha256sum --check --strict <<'SHA'
+          e7686d3ba94afa59c7e0daf0c474ed6a25d85ce85831fcb3c8055ed515d79a10  index.html
+          6734fb5140b6326c0bc6169273226ec465bc77c434e48ee5dd2a2756ff89b2a4  h-6734fb5140b632.bin
+          7a6f514f5267483a7683f0ed24bb58efff62012e635bdac1c366a8bf512c2380  h-7a6f514f526748.bin
+          bf970db0def7df11c57ac7e929d50241053877b4f652fcf0838df901dc97ae8b  h-bf970db0def7df.bin
+          SHA
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ./release
+          retention-days: 1
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
